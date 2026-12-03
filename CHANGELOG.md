@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/agusnarvaez/siempre-app-wp/compare/v0.2.0...v0.2.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** zod 4.6.7 y cross-spawn 7.1.2 por avisos de seguridad ([#33](https://github.com/agusnarvaez/siempre-app-wp/issues/33)) ([89dcd4b](https://github.com/agusnarvaez/siempre-app-wp/commit/89dcd4b54ed78a08192902079070c3aae917bdfe))
+
 ## [0.2.0](https://github.com/agusnarvaez/siempre-app-wp/compare/v0.1.0...v0.2.0) (2026-10-21)
 
 
