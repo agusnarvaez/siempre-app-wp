@@ -13,7 +13,8 @@ describe('messageTemplates', () => {
 
   it('los mensajes solo usan variables que la app completa', () => {
     const validas = ['row.Destinatario', 'row.Cliente', 'row.Direccion', 'timeRangeStr', 'saludo']
-    const usadas = Object.values(messageTemplates).flat().flatMap((t) => [...t.matchAll(/${([^}]+)}/g)].map((m) => m[1]))
+    const usadas = Object.values(messageTemplates).flat().flatMap((t) => [...t.matchAll(/\$\{([^}]+)\}/g)].map((m) => m[1]))
+    expect(usadas).toContain('saludo')
     expect(usadas.filter((v) => !validas.includes(v))).toEqual([])
   })
 
