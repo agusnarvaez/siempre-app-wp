@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/agusnarvaez/siempre-app-wp/compare/v0.2.1...v0.2.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **mensajes:** saludo completo en el aviso que lo perdía ([#35](https://github.com/agusnarvaez/siempre-app-wp/issues/35)) ([cb3f890](https://github.com/agusnarvaez/siempre-app-wp/commit/cb3f890ae16c6c334c688223c115fe435a51551a))
+
 ## [0.2.1](https://github.com/agusnarvaez/siempre-app-wp/compare/v0.2.0...v0.2.1) (2026-12-03)
 
 
