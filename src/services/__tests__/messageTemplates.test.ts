@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
+import { messageTemplates } from '../../data/templates'
 import { getNextTemplate, interpolateTemplate, normalizePhone } from '../messageTemplates'
 
 describe('messageTemplates', () => {
@@ -8,6 +9,13 @@ describe('messageTemplates', () => {
 
   it('normaliza telefono removiendo caracteres no numericos', () => {
     expect(normalizePhone('+54 9 11-2233-4455')).toBe('5491122334455')
+  })
+
+  it('los mensajes solo usan variables que la app completa', () => {
+    const validas = ['row.Destinatario', 'row.Cliente', 'row.Direccion', 'timeRangeStr', 'saludo']
+    const usadas = Object.values(messageTemplates).flat().flatMap((t) => [...t.matchAll(/\$\{([^}]+)\}/g)].map((m) => m[1]))
+    expect(usadas).toContain('saludo')
+    expect(usadas.filter((v) => !validas.includes(v))).toEqual([])
   })
 
   it('rota templates por telefono y categoria', () => {

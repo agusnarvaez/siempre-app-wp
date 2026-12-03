@@ -9,7 +9,7 @@ export const messageTemplates: Record<MessageCategory, string[]> = {
   "${saludo}, ${row.Destinatario}. De parte de Siempre Logística te avisamos que mañana estaremos en ${row.Direccion}, entre ${timeRangeStr}, con tu paquete de ${row.Cliente}.",
   "Hola ${row.Destinatario}, te saluda Siempre Logística. Mañana pasaremos por ${row.Direccion} entre ${timeRangeStr} para entregarte tu pedido de ${row.Cliente}.",
   "${saludo} ${row.Destinatario}, ¿todo bien? Te avisamos que mañana estaremos en ${row.Direccion}, entre ${timeRangeStr}, entregando tu envío de ${row.Cliente}.",
-  "Buenas ${saludo.toLowerCase()} ${row.Destinatario}, desde Siempre Logística te informamos que mañana llevaremos tu pedido de ${row.Cliente} a ${row.Direccion}, entre ${timeRangeStr}.",
+  "${saludo} ${row.Destinatario}, desde Siempre Logística te informamos que mañana llevaremos tu pedido de ${row.Cliente} a ${row.Direccion}, entre ${timeRangeStr}.",
   "${saludo} ${row.Destinatario}! Te escribimos de Siempre Logística. Mañana pasaremos por ${row.Direccion}, entre ${timeRangeStr}, para entregar tu envío de ${row.Cliente}.",
   "${saludo} ${row.Destinatario}. Tu envío de ${row.Cliente} está programado para mañana en ${row.Direccion}, entre ${timeRangeStr}. ¡Gracias por tu paciencia!",
   "${saludo}! Te saluda Siempre Logística. ${row.Destinatario}, mañana estaremos en ${row.Direccion} entre ${timeRangeStr} para entregarte el envío de ${row.Cliente}.",
