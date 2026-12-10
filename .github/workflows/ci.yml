@@ -15,11 +15,12 @@ jobs:
     needs: qa
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ${{ vars.BAPPS_RUNNER || 'ubuntu-latest' }}
-    permissions: { contents: write, pull-requests: write }
+    permissions: { contents: write, pull-requests: write, actions: write }
     steps:
       - id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       # ponytail: GITHUB_TOKEN no puede tocar .github/workflows, por eso github_actions queda afuera
       - if: contains(fromJSON('["version-update:semver-patch","version-update:semver-minor"]'), steps.meta.outputs.update-type) && steps.meta.outputs.package-ecosystem != 'github_actions'
-        run: gh pr merge --squash "$PR"
-        env: { PR: '${{ github.event.pull_request.html_url }}', GH_TOKEN: '${{ github.token }}' }
+        # Un merge con GITHUB_TOKEN no dispara los workflows del push a main (deploy, release): se disparan a mano.
+        run: gh pr merge --squash "$PR" && gh workflow run deploy-testing.yml --ref main && gh workflow run release.yml --ref main
+        env: { PR: '${{ github.event.pull_request.html_url }}', GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

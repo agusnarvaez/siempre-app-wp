@@ -1,6 +1,7 @@
 name: deploy-testing
 on:
   push: { branches: [main] }
+  workflow_dispatch: {}   # lo dispara el automerge de Dependabot (un push con GITHUB_TOKEN no corre workflows)
 permissions:
   contents: read
 # Sin qa/security en GitHub (sin minutos pagos): los corre el pre-push local. Volver a sumarlos: ver bapps-console docs/setup/rollout-fase-2.md.

@@ -1,6 +1,7 @@
 name: release
 on:
   push: { branches: [main] }
+  workflow_dispatch: {}   # lo dispara el automerge de Dependabot (un push con GITHUB_TOKEN no corre workflows)
 permissions:
   contents: read
 jobs:
