@@ -52,6 +52,7 @@ export default function PackagesTable() {
   // Para llevar control de qué filas han sido notificadas
   // Clave: índice de la fila, Valor: boolean
   const [notified, setNotified] = useState<Record<number, { aviso: boolean; posventa: boolean }>>({})
+  const [ready, setReady] = useState<Record<string, string>>({})
   const [blocked, setBlocked] = useState(false)
   const [remaining, setRemaining] = useState(0)
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string }>({
@@ -159,16 +160,29 @@ export default function PackagesTable() {
     if (category === 'posventa') {
       const remainingMs = getRemainingCooldownMs('posventa', postSaleRecordKey, postSaleCooldownHours)
       if (remainingMs > 0) return
-      registerMessageSent('posventa', postSaleRecordKey)
     }
 
-    const link = buildWhatsappLink(row, category)
+    const key = `${index}:${category}`
+    const link = ready[key] ?? buildWhatsappLink(row, category)
+    setReady(prev => ({ ...prev, [key]: link }))
     window.open(link, '_blank', 'noopener,noreferrer')
-    handleNotify(index, category)
     setSnackbar({
       open: true,
       message: category === 'aviso' ? 'Aviso listo para enviar en WhatsApp' : 'Posventa listo para enviar en WhatsApp',
     })
+  }
+
+  const confirmSent = (row: CSVRowData, index: number, category: MessageCategory) => {
+    if (category === 'posventa') {
+      if (getRemainingCooldownMs('posventa', `${row.Codigo}:${index}`, postSaleCooldownHours) > 0) return
+      registerMessageSent('posventa', `${row.Codigo}:${index}`)
+    }
+    setReady(prev => {
+      const next = { ...prev }
+      delete next[`${index}:${category}`]
+      return next
+    })
+    handleNotify(index, category)
   }
 
   const getCooldownLabel = (row: CSVRowData, index: number): string | null => {
@@ -293,8 +307,14 @@ export default function PackagesTable() {
                         disabled={blocked || !hasValidVisit}
                         aria-label={`Notificar paquete ${row.Codigo}`}
                       >
-                        {!hasValidVisit ? 'Completar horario' : blocked ? `Esperando (${remaining}s)` : 'Notificar'}
+                        {!hasValidVisit ? 'Completar horario' : blocked ? `Esperando (${remaining}s)` : ready[`${index}:aviso`] ? 'Reintentar aviso' : 'Notificar'}
                       </Button>
+                    )}
+                    {ready[`${index}:aviso`] && !status.aviso && (
+                      <>
+                        <span>Aviso listo para enviar</span>
+                        <Button onClick={() => confirmSent(row, index, 'aviso')} disabled={blocked}>Confirmar envío de aviso</Button>
+                      </>
                     )}
                     <Button
                       variant="outlined"
@@ -309,8 +329,14 @@ export default function PackagesTable() {
                           ? 'Completar horario'
                           : isPostSaleBlocked
                             ? cooldownLabel
-                            : 'Mensaje posventa'}
+                            : ready[`${index}:posventa`] ? 'Reintentar posventa' : 'Mensaje posventa'}
                     </Button>
+                    {ready[`${index}:posventa`] && !status.posventa && (
+                      <>
+                        <span>Posventa listo para enviar</span>
+                        <Button onClick={() => confirmSent(row, index, 'posventa')} disabled={blocked || isPostSaleBlocked}>Confirmar envío de posventa</Button>
+                      </>
+                    )}
                   </Stack>
                 </TableCell>
               </TableRow>

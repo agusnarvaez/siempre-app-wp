@@ -4,7 +4,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { useState } from 'react'
 import PackagesTable from '../PackagesTable'
 import { CSVContext, CSVRowData } from '../../../context/CSVContext'
-import { registerMessageSent } from '../../../services/messageCooldown'
+import { getRemainingCooldownMs, registerMessageSent } from '../../../services/messageCooldown'
 
 const mockNavigate = vi.fn()
 
@@ -81,8 +81,13 @@ describe('PackagesTable', () => {
     fireEvent.click(screen.getByRole('button', { name: /notificar paquete pkg-1/i }))
 
     expect(openSpy).toHaveBeenCalledTimes(1)
-    expect(screen.getByText(/Notificado/i)).toBeTruthy()
-    expect(screen.getByText(/Aviso listo para enviar en WhatsApp/i)).toBeTruthy()
+    expect(screen.queryByText(/^Notificado$/i)).toBeNull()
+    expect(screen.getByText(/^Aviso listo para enviar$/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /notificar paquete pkg-1/i }))
+    expect(openSpy).toHaveBeenCalledTimes(2)
+    expect(openSpy.mock.calls[0][0]).toBe(openSpy.mock.calls[1][0])
+    fireEvent.click(screen.getByRole('button', { name: /confirmar envío de aviso/i }))
+    expect(screen.getByText(/^Notificado$/i)).toBeTruthy()
   })
 
   it('aplica bloqueo global de 5 segundos y luego libera el envio', () => {
@@ -91,6 +96,8 @@ describe('PackagesTable', () => {
     renderTable([baseRow, secondRow])
 
     fireEvent.click(screen.getByRole('button', { name: /notificar paquete pkg-1/i }))
+
+    fireEvent.click(screen.getByRole('button', { name: /confirmar envío de aviso/i }))
 
     const secondNotifyButton = screen.getByRole('button', { name: /notificar paquete pkg-2/i }) as HTMLButtonElement
     expect(secondNotifyButton.disabled).toBe(true)
@@ -172,8 +179,14 @@ describe('PackagesTable', () => {
     fireEvent.click(screen.getByRole('button', { name: /enviar mensaje posventa de pkg-1/i }))
 
     expect(openSpy).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText(/Posventa enviado/i)).toBeNull()
+    expect(screen.getByText(/^Posventa listo para enviar$/i)).toBeTruthy()
+    expect(getRemainingCooldownMs('posventa', 'PKG-1:0', 24)).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: /enviar mensaje posventa de pkg-1/i }))
+    expect(openSpy).toHaveBeenCalledTimes(2)
+    fireEvent.click(screen.getByRole('button', { name: /confirmar envío de posventa/i }))
     expect(screen.getByText(/Posventa enviado/i)).toBeTruthy()
-    expect(screen.getByText(/Posventa listo para enviar en WhatsApp/i)).toBeTruthy()
+    expect(getRemainingCooldownMs('posventa', 'PKG-1:0', 24)).toBeGreaterThan(0)
   })
 
   it('muestra error si se intenta guardar un horario invalido', () => {
