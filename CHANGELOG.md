@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/agusnarvaez/siempre-app-wp/compare/v0.2.2...v0.2.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* No marcar mensajes como enviados al abrir WhatsApp (C-0069) ([#42](https://github.com/agusnarvaez/siempre-app-wp/issues/42)) ([28f8b22](https://github.com/agusnarvaez/siempre-app-wp/commit/28f8b223f5958027fe6e828444bf615a37b0c3cd))
+
 ## [0.2.2](https://github.com/agusnarvaez/siempre-app-wp/compare/v0.2.1...v0.2.2) (2026-12-03)
 
 
